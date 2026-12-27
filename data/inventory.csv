@@ -1,0 +1,51 @@
+product_id,product_name,category,stock_quantity,reorder_level,unit_price,supplier,daily_sales,lead_time_days
+PRD-001,Wireless Optical Mouse,Electronics,48,20,699.00,Deccan Tech Distributors,4.0,5
+PRD-002,Bluetooth Earbuds,Electronics,32,15,1899.00,Deccan Tech Distributors,2.5,6
+PRD-003,USB-C 65W Fast Charger,Electronics,9,15,1499.00,Deccan Tech Distributors,3.0,6
+PRD-004,Laptop Stand Aluminum,Electronics,26,12,1249.00,PrimeGlobal Supply,1.5,5
+PRD-005,HDMI Cable 2m,Electronics,65,25,349.00,PrimeGlobal Supply,5.0,4
+PRD-006,Power Bank 20000mAh,Electronics,11,15,1799.00,Deccan Tech Distributors,2.0,7
+PRD-007,HD Webcam 1080p,Electronics,18,10,2199.00,PrimeGlobal Supply,1.0,6
+PRD-008,Mechanical Keyboard,Electronics,0,10,3499.00,PrimeGlobal Supply,2.0,7
+PRD-009,USB 3.0 Flash Drive 64GB,Electronics,14,20,499.00,Deccan Tech Distributors,3.5,4
+PRD-010,Surge Protector 6-Socket,Electronics,40,15,899.00,PrimeGlobal Supply,2.0,5
+PRD-011,A4 Copier Paper (500 Sheets),Office Supplies,75,30,320.00,Bharat Office Supplies,6.0,3
+PRD-012,Blue Gel Pens (Pack of 10),Office Supplies,9,20,150.00,Bharat Office Supplies,3.0,4
+PRD-013,Spiral Notebook A5 (200 Pages),Office Supplies,54,25,180.00,Bharat Office Supplies,4.5,3
+PRD-014,Sticky Notes Pad (400 Sheets),Office Supplies,42,20,120.00,Bharat Office Supplies,3.5,4
+PRD-015,Whiteboard Markers (Pack of 4),Office Supplies,0,15,160.00,PrimeGlobal Supply,2.5,5
+PRD-016,Heavy Duty Stapler,Office Supplies,22,10,349.00,Bharat Office Supplies,1.0,4
+PRD-017,Mesh Desk Organizer,Office Supplies,8,12,499.00,PrimeGlobal Supply,1.5,5
+PRD-018,Clear Document Folders (12 pcs),Office Supplies,60,25,210.00,Bharat Office Supplies,4.0,3
+PRD-019,Correction Tape Roller,Office Supplies,36,15,85.00,Bharat Office Supplies,2.0,3
+PRD-020,Highlighter Set (5 Colors),Office Supplies,29,12,175.00,PrimeGlobal Supply,2.0,4
+PRD-021,Stainless Steel Water Bottle (1L),Home & Kitchen,44,18,599.00,Horizon Home Goods,3.0,5
+PRD-022,Electric Kettle (1.5L),Home & Kitchen,20,10,1299.00,Horizon Home Goods,1.5,6
+PRD-023,Ceramic Coffee Mug Set (2 pcs),Home & Kitchen,0,12,499.00,Horizon Home Goods,1.5,6
+PRD-024,Digital Kitchen Weighing Scale,Home & Kitchen,10,12,699.00,PrimeGlobal Supply,1.5,5
+PRD-025,LED Study Desk Lamp,Home & Kitchen,27,12,899.00,Deccan Tech Distributors,2.0,6
+PRD-026,Airtight Food Storage Containers (4 pcs),Home & Kitchen,35,15,749.00,Horizon Home Goods,2.5,5
+PRD-027,Non-Stick Frying Pan (24cm),Home & Kitchen,7,10,1099.00,Horizon Home Goods,1.5,7
+PRD-028,Microfiber Cleaning Cloths (6 pcs),Home & Kitchen,58,20,299.00,Horizon Home Goods,4.0,4
+PRD-029,Insulated Lunch Box (3 Tier),Home & Kitchen,12,15,849.00,Horizon Home Goods,2.0,5
+PRD-030,Bamboo Chopping Board,Home & Kitchen,31,12,449.00,Horizon Home Goods,1.5,5
+PRD-031,Moisturizing Hand Lotion (200ml),Personal Care,11,15,249.00,PureCare Essentials,2.0,4
+PRD-032,Herbal Shampoo (340ml),Personal Care,46,20,320.00,PureCare Essentials,3.5,4
+PRD-033,SPF 50 Sunscreen Gel (50g),Personal Care,8,15,449.00,PureCare Essentials,2.5,5
+PRD-034,Aloe Vera Soothing Gel (150g),Personal Care,39,15,199.00,PureCare Essentials,2.5,4
+PRD-035,Electric Toothbrush Replacement Heads (4 pcs),Personal Care,0,12,599.00,Deccan Tech Distributors,1.5,6
+PRD-036,Gentle Face Wash (100ml),Personal Care,52,20,275.00,PureCare Essentials,4.0,4
+PRD-037,Lip Balm with Shea Butter,Personal Care,70,25,149.00,PureCare Essentials,5.0,3
+PRD-038,Hand Sanitizer Pump Bottle (500ml),Personal Care,45,18,225.00,PureCare Essentials,3.0,3
+PRD-039,Bath Soap Bar Pack (4 pcs),Personal Care,62,25,180.00,PureCare Essentials,4.5,3
+PRD-040,Cotton Swabs Box (200 pcs),Personal Care,85,30,99.00,PureCare Essentials,4.0,3
+PRD-041,Arabica Filter Coffee Powder (500g),Groceries & Beverages,50,20,450.00,FreshHarvest Foods,4.5,3
+PRD-042,Organic Green Tea Bags (50 pcs),Groceries & Beverages,0,16,280.00,FreshHarvest Foods,3.0,4
+PRD-043,Extra Virgin Olive Oil (500ml),Groceries & Beverages,28,12,699.00,FreshHarvest Foods,1.5,5
+PRD-044,Rolled Oats (1kg),Groceries & Beverages,44,20,240.00,FreshHarvest Foods,3.5,3
+PRD-045,Raw Multifloral Honey (500g),Groceries & Beverages,10,14,399.00,FreshHarvest Foods,2.0,4
+PRD-046,Roasted Almonds Pack (250g),Groceries & Beverages,9,15,349.00,FreshHarvest Foods,3.0,5
+PRD-047,Dark Chocolate 70% Bar (100g),Groceries & Beverages,56,22,199.00,FreshHarvest Foods,4.0,3
+PRD-048,Protein Bars Box (6 pcs),Groceries & Beverages,12,15,540.00,FreshHarvest Foods,2.5,4
+PRD-049,Basmati Rice Premium (5kg),Groceries & Beverages,34,15,620.00,FreshHarvest Foods,2.0,4
+PRD-050,Natural Peanut Butter (500g),Groceries & Beverages,41,18,295.00,FreshHarvest Foods,3.0,3
