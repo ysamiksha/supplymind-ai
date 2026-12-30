@@ -34,6 +34,12 @@ from src.langchain_tools import (
 class TestLangChainTools(unittest.TestCase):
     """Verify all 7 read-only LangChain tool wrappers using local synthetic CSV."""
 
+    def setUp(self) -> None:
+        # Keep unit tests deterministic and offline even when .env sets DATA_SOURCE=mysql.
+        self._env_patch = patch.dict(os.environ, {"DATA_SOURCE": "csv"})
+        self._env_patch.start()
+        self.addCleanup(self._env_patch.stop)
+
     def test_all_seven_tools_registered_with_descriptions(self) -> None:
         self.assertEqual(len(INVENTORY_TOOLS), 7)
         for tool_obj in INVENTORY_TOOLS:

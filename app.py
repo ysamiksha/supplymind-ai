@@ -14,6 +14,13 @@ from src.agent import (
     get_gemini_api_key,
     get_model_name,
 )
+from src.db import get_data_source
+from src.db_inventory_tools import (
+    get_inventory_summary_from_db,
+    load_inventory_from_db,
+    recommend_restock_from_db,
+    search_products_from_db,
+)
 from src.inventory_tools import (
     get_inventory_summary,
     load_inventory,
@@ -215,8 +222,10 @@ def format_inr(amount: float, decimals: int = 0) -> str:
 
 
 @st.cache_data
-def load_cached_inventory() -> pd.DataFrame:
-    """Load and cache the read-only synthetic CSV dataset."""
+def load_cached_inventory(data_source: str) -> pd.DataFrame:
+    """Load and cache the read-only inventory dataset (MySQL or CSV fallback)."""
+    if data_source == "mysql":
+        return load_inventory_from_db()
     return load_inventory()
 
 
@@ -240,7 +249,7 @@ def is_api_key_ready() -> bool:
         return False
 
 
-def render_sidebar(key_ready: bool) -> None:
+def render_sidebar(key_ready: bool, data_source: str) -> None:
     """Render a quiet, understated sidebar with dataset and model context."""
     with st.sidebar:
         st.markdown("### SupplyMind AI")
@@ -250,6 +259,8 @@ def render_sidebar(key_ready: bool) -> None:
         )
         st.markdown(f'<hr class="editorial-rule">', unsafe_allow_html=True)
         st.markdown("**Dataset**")
+        source_label = "MySQL (read-only)" if data_source == "mysql" else "CSV (sample)"
+        st.caption(f"Source: {source_label}")
         st.caption("Synthetic sample data · 50 products · 5 categories · INR")
         st.markdown("**Assistant**")
         if key_ready:
@@ -260,9 +271,13 @@ def render_sidebar(key_ready: bool) -> None:
             st.caption("Overview and Inventory tabs still work offline.")
 
 
-def render_overview_tab(df: pd.DataFrame) -> None:
+def render_overview_tab(df: pd.DataFrame, data_source: str) -> None:
     """Render the flat editorial summary sheet, charts, and category ledger."""
-    summary = get_inventory_summary(df)
+    summary = (
+        get_inventory_summary_from_db()
+        if data_source == "mysql"
+        else get_inventory_summary(df)
+    )
     needs_restock = summary["low_stock_count"] + summary["out_of_stock_count"]
 
     # Flat summary strip separated by whitespace and a bottom hairline rule.
@@ -405,7 +420,7 @@ def render_overview_tab(df: pd.DataFrame) -> None:
     st.dataframe(ledger_df, hide_index=True, width="stretch")
 
 
-def render_inventory_tab(df: pd.DataFrame) -> None:
+def render_inventory_tab(df: pd.DataFrame, data_source: str) -> None:
     """Render the searchable catalog and explainable restock schedule."""
     st.markdown("#### Product Catalog")
 
@@ -430,9 +445,13 @@ def render_inventory_tab(df: pd.DataFrame) -> None:
             label_visibility="collapsed",
         )
 
-    # Reuse Phase 3 search_products() when the user enters search text.
+    # Reuse parameterized SQL search (MySQL) or Phase 3 search_products() (CSV).
     if query.strip():
-        matched_rows = search_products(query.strip(), field="all", df=df)
+        matched_rows = (
+            search_products_from_db(query.strip(), field="all")
+            if data_source == "mysql"
+            else search_products(query.strip(), field="all", df=df)
+        )
         filtered = pd.DataFrame(matched_rows)
     else:
         filtered = df.copy()
@@ -492,7 +511,11 @@ def render_inventory_tab(df: pd.DataFrame) -> None:
     with slider_col:
         buffer_days = st.slider("Safety buffer (days)", min_value=0, max_value=30, value=7)
 
-    restock = recommend_restock(buffer_days=buffer_days, df=df)
+    restock = (
+        recommend_restock_from_db(buffer_days=buffer_days)
+        if data_source == "mysql"
+        else recommend_restock(buffer_days=buffer_days, df=df)
+    )
     with summary_col:
         counts = restock["priority_counts"]
         st.markdown(
@@ -628,7 +651,8 @@ def main() -> None:
     inject_editorial_styles()
 
     key_ready = is_api_key_ready()
-    render_sidebar(key_ready)
+    data_source = get_data_source()
+    render_sidebar(key_ready, data_source)
 
     st.markdown('<div class="editorial-title">SupplyMind AI</div>', unsafe_allow_html=True)
     st.markdown(
@@ -639,9 +663,9 @@ def main() -> None:
     )
 
     try:
-        df = load_cached_inventory()
-    except (FileNotFoundError, ValueError) as exc:
-        st.error(f"Could not load inventory dataset: {exc}")
+        df = load_cached_inventory(data_source)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        st.error(f"Could not load inventory dataset ({data_source}): {exc}")
         return
 
     tab_overview, tab_inventory, tab_assistant = st.tabs(
@@ -649,9 +673,9 @@ def main() -> None:
     )
 
     with tab_overview:
-        render_overview_tab(df)
+        render_overview_tab(df, data_source)
     with tab_inventory:
-        render_inventory_tab(df)
+        render_inventory_tab(df, data_source)
     with tab_assistant:
         render_assistant_tab(key_ready)
 

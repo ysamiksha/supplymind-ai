@@ -1,7 +1,7 @@
-"""Thin LangChain tool wrappers around SupplyMind AI's Phase 3 inventory functions.
+"""Thin LangChain tool wrappers around SupplyMind AI's inventory functions.
 
-All tools are strictly read-only: they read data/inventory.csv through
-src/inventory_tools.py and return JSON strings for Gemini to explain.
+Uses read-only MySQL queries when DATA_SOURCE=mysql in .env, and falls back
+to the local CSV dataset (data/inventory.csv) when DATA_SOURCE=csv (default).
 No tool modifies inventory data or places orders.
 """
 
@@ -10,6 +10,16 @@ from typing import Any
 
 from langchain_core.tools import tool
 
+from src.db import get_data_source
+from src.db_inventory_tools import (
+    calculate_inventory_value_from_db,
+    get_inventory_summary_from_db,
+    get_low_stock_from_db,
+    get_out_of_stock_from_db,
+    load_inventory_from_db,
+    recommend_restock_from_db,
+    search_products_from_db,
+)
 from src.inventory_tools import (
     calculate_inventory_value,
     get_inventory_summary,
@@ -31,6 +41,11 @@ def _error_json(message: str) -> str:
     return json.dumps({"error": message}, ensure_ascii=False)
 
 
+def _use_mysql() -> bool:
+    """Return True when the app is configured to read from MySQL."""
+    return get_data_source() == "mysql"
+
+
 @tool
 def get_dataset_overview_tool() -> str:
     """Return basic metadata about the inventory dataset (row count, columns, categories, and suppliers).
@@ -39,16 +54,17 @@ def get_dataset_overview_tool() -> str:
     suppliers, or fields are available in the inventory dataset.
     """
     try:
-        df = load_inventory()
+        df = load_inventory_from_db() if _use_mysql() else load_inventory()
         overview = {
             "total_rows": int(len(df)),
             "columns": list(df.columns),
             "categories": sorted(str(c) for c in df["category"].unique()),
             "suppliers": sorted(str(s) for s in df["supplier"].unique()),
             "currency": "INR",
+            "data_source": "mysql" if _use_mysql() else "csv",
         }
         return _to_json(overview)
-    except (FileNotFoundError, ValueError) as exc:
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -60,8 +76,9 @@ def get_low_stock_tool() -> str:
     on stock, need attention soon, or are close to running out.
     """
     try:
-        return _to_json(get_low_stock())
-    except (FileNotFoundError, ValueError) as exc:
+        data = get_low_stock_from_db() if _use_mysql() else get_low_stock()
+        return _to_json(data)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -73,8 +90,9 @@ def get_out_of_stock_tool() -> str:
     out of stock, unavailable, or have zero quantity.
     """
     try:
-        return _to_json(get_out_of_stock())
-    except (FileNotFoundError, ValueError) as exc:
+        data = get_out_of_stock_from_db() if _use_mysql() else get_out_of_stock()
+        return _to_json(data)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -86,8 +104,13 @@ def get_inventory_summary_tool() -> str:
     stock status counts (in-stock, low-stock, out-of-stock), or overall health.
     """
     try:
-        return _to_json(get_inventory_summary())
-    except (FileNotFoundError, ValueError) as exc:
+        data = (
+            get_inventory_summary_from_db()
+            if _use_mysql()
+            else get_inventory_summary()
+        )
+        return _to_json(data)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -102,9 +125,13 @@ def search_products_tool(query: str, field: str = "all") -> str:
             "category", or "supplier". Defaults to "all".
     """
     try:
-        matches = search_products(query=query, field=field)
+        matches = (
+            search_products_from_db(query=query, field=field)
+            if _use_mysql()
+            else search_products(query=query, field=field)
+        )
         return _to_json({"query": query, "field": field, "count": len(matches), "results": matches})
-    except (FileNotFoundError, ValueError) as exc:
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -118,8 +145,13 @@ def calculate_inventory_value_tool(category: str = "") -> str:
     """
     try:
         selected_category = category.strip() or None
-        return _to_json(calculate_inventory_value(category=selected_category))
-    except (FileNotFoundError, ValueError) as exc:
+        data = (
+            calculate_inventory_value_from_db(category=selected_category)
+            if _use_mysql()
+            else calculate_inventory_value(category=selected_category)
+        )
+        return _to_json(data)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
@@ -132,8 +164,13 @@ def recommend_restock_tool(buffer_days: int = 7) -> str:
             number). Defaults to 7.
     """
     try:
-        return _to_json(recommend_restock(buffer_days=buffer_days))
-    except (FileNotFoundError, ValueError) as exc:
+        data = (
+            recommend_restock_from_db(buffer_days=buffer_days)
+            if _use_mysql()
+            else recommend_restock(buffer_days=buffer_days)
+        )
+        return _to_json(data)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         return _error_json(str(exc))
 
 
